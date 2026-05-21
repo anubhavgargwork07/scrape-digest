@@ -1,0 +1,598 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>DealPilot Price Compare</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --ink: #172026;
+        --muted: #64707a;
+        --line: #d8dee4;
+        --panel: #ffffff;
+        --page: #f4f7f6;
+        --accent: #0d766e;
+        --accent-dark: #095e58;
+        --brand: #12343b;
+        --gold: #f4b942;
+        --warning: #9a5b00;
+      }
+
+      [data-theme="dark"] {
+        color-scheme: dark;
+        --ink: #eef6f5;
+        --muted: #a8b9b6;
+        --line: #31424a;
+        --panel: #16242a;
+        --page: #0d1518;
+        --accent: #3fd0b7;
+        --accent-dark: #75e0ce;
+        --brand: #071113;
+        --warning: #f5c16c;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: var(--page);
+        color: var(--ink);
+        font-family: Arial, Helvetica, sans-serif;
+      }
+
+      a {
+        color: inherit;
+      }
+
+      .site-nav {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: clamp(8px, 2vw, 22px);
+        min-height: 58px;
+        padding: 8px clamp(14px, 4vw, 48px);
+        border-bottom: 1px solid var(--line);
+        background: var(--panel);
+        box-shadow: 0 8px 22px rgba(23, 32, 38, 0.07);
+      }
+
+      .site-nav a {
+        border-radius: 6px;
+        padding: 10px 12px;
+        color: var(--ink);
+        font-size: 14px;
+        font-weight: 800;
+        text-decoration: none;
+        text-transform: uppercase;
+      }
+
+      .site-nav a:hover,
+      .site-nav a[aria-current="page"] {
+        background: color-mix(in srgb, var(--accent) 14%, transparent);
+        color: var(--accent-dark);
+      }
+
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 18px;
+        padding: 24px clamp(18px, 4vw, 48px);
+        border-bottom: 1px solid var(--line);
+        background: linear-gradient(120deg, rgba(13, 118, 110, 0.96), rgba(18, 52, 59, 0.98)), var(--brand);
+        color: #ffffff;
+        overflow: hidden;
+      }
+
+      .topbar-actions {
+        display: flex;
+        flex: 0 0 auto;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .eyebrow {
+        margin: 0 0 6px;
+        color: var(--gold);
+        font-size: 13px;
+        font-weight: 700;
+        text-transform: uppercase;
+      }
+
+      h1,
+      h2,
+      p {
+        margin-top: 0;
+      }
+
+      h1 {
+        margin-bottom: 0;
+        font-size: clamp(28px, 4vw, 44px);
+        line-height: 1.05;
+      }
+
+      h2 {
+        margin-bottom: 8px;
+        font-size: clamp(22px, 3vw, 30px);
+      }
+
+      .brand-title {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px 14px;
+        align-items: baseline;
+      }
+
+      .brand-name {
+        font-weight: 900;
+      }
+
+      .brand-tagline {
+        display: inline-flex;
+        align-items: center;
+        min-height: 31px;
+        border-left: 2px solid rgba(244, 185, 66, 0.75);
+        padding-left: 14px;
+        color: #eaf7f4;
+        font-size: clamp(17px, 2vw, 24px);
+        font-weight: 700;
+      }
+
+      .status-pill {
+        flex: 0 0 auto;
+        border: 1px solid rgba(255, 255, 255, 0.38);
+        border-radius: 999px;
+        padding: 9px 14px;
+        background: rgba(255, 255, 255, 0.12);
+        color: #ffffff;
+        font-size: 14px;
+        font-weight: 700;
+      }
+
+      .shell {
+        width: min(1120px, calc(100% - 32px));
+        margin: 28px auto;
+      }
+
+      .search-panel {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(320px, 520px);
+        gap: 24px;
+        align-items: end;
+        padding: 24px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--panel);
+      }
+
+      .search-panel p {
+        margin-bottom: 0;
+        color: var(--muted);
+      }
+
+      .search-form label {
+        display: block;
+        margin-bottom: 8px;
+        font-size: 14px;
+        font-weight: 700;
+      }
+
+      .input-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 10px;
+      }
+
+      input,
+      button {
+        min-height: 48px;
+        border-radius: 6px;
+        font: inherit;
+      }
+
+      input {
+        width: 100%;
+        border: 1px solid var(--line);
+        background: var(--panel);
+        padding: 0 14px;
+        color: var(--ink);
+      }
+
+      button {
+        border: 0;
+        padding: 0 18px;
+        background: var(--accent);
+        color: #ffffff;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      button:hover {
+        background: var(--accent-dark);
+      }
+
+      button:disabled {
+        cursor: wait;
+        opacity: 0.72;
+      }
+
+      .theme-toggle {
+        min-height: 40px;
+        border: 1px solid rgba(255, 255, 255, 0.38);
+        padding: 0 13px;
+        background: rgba(255, 255, 255, 0.14);
+        color: #ffffff;
+      }
+
+      .results-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+        margin-top: 18px;
+      }
+
+      .result-card {
+        display: grid;
+        gap: 16px;
+        min-height: 420px;
+        padding: 22px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--panel);
+      }
+
+      .product-media {
+        display: grid;
+        place-items: center;
+        min-height: 190px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background: color-mix(in srgb, var(--panel) 70%, var(--page));
+        overflow: hidden;
+      }
+
+      .product-image-link {
+        display: grid;
+        place-items: center;
+        width: 100%;
+        height: 100%;
+      }
+
+      .product-image {
+        display: block;
+        width: 100%;
+        max-width: 220px;
+        height: 190px;
+        object-fit: contain;
+      }
+
+      .product-image.placeholder {
+        display: grid;
+        place-items: center;
+        color: var(--muted);
+        font-size: 14px;
+        font-weight: 700;
+      }
+
+      .store-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        align-items: center;
+      }
+
+      .store-name {
+        font-size: 18px;
+        font-weight: 800;
+      }
+
+      .best-badge {
+        border-radius: 999px;
+        padding: 6px 10px;
+        background: #e7f6f1;
+        color: #095e58;
+        font-size: 13px;
+        font-weight: 800;
+      }
+
+      .product-title {
+        min-height: 58px;
+        color: var(--ink);
+        line-height: 1.45;
+      }
+
+      .price {
+        font-size: clamp(30px, 5vw, 44px);
+        font-weight: 900;
+        line-height: 1;
+      }
+
+      .saving-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        min-height: 44px;
+        border-top: 1px solid var(--line);
+        border-bottom: 1px solid var(--line);
+        padding: 10px 0;
+      }
+
+      .saving-row span {
+        color: var(--muted);
+        font-size: 14px;
+        font-weight: 800;
+        text-transform: uppercase;
+      }
+
+      .saving-row strong,
+      .result-card a {
+        color: var(--accent-dark);
+        font-weight: 800;
+      }
+
+      .rating {
+        color: var(--muted);
+        font-size: 14px;
+      }
+
+      .result-card a {
+        justify-self: start;
+        text-decoration: none;
+      }
+
+      .result-card a:hover {
+        text-decoration: underline;
+      }
+
+      .empty-state,
+      .notes {
+        margin-top: 18px;
+        padding: 18px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--panel);
+        color: var(--muted);
+      }
+
+      .notes {
+        border-color: #ead6ae;
+        color: var(--warning);
+      }
+
+      @media (max-width: 760px) {
+        .topbar,
+        .search-panel {
+          grid-template-columns: 1fr;
+        }
+
+        .topbar {
+          align-items: flex-start;
+          flex-direction: column;
+        }
+
+        .topbar-actions {
+          width: 100%;
+          justify-content: space-between;
+        }
+
+        .brand-title {
+          display: grid;
+          gap: 8px;
+        }
+
+        .brand-tagline {
+          border-left: 0;
+          padding-left: 0;
+        }
+
+        .input-row,
+        .results-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .site-nav {
+          justify-content: flex-start;
+          overflow-x: auto;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="site-nav" aria-label="Primary navigation">
+      <a href="/" aria-current="page">Home</a>
+      <a href="/login">Login</a>
+      <a href="/about">About</a>
+      <a href="/contact">Contact</a>
+      <a href="/help">Help</a>
+    </nav>
+
+    <header class="topbar">
+      <div class="brand-block">
+        <p class="eyebrow">Amazon vs Flipkart</p>
+        <h1 class="brand-title">
+          <span class="brand-name">DealPilot</span>
+          <span class="brand-tagline" id="brandTagline">Smart Price Compare</span>
+        </h1>
+      </div>
+      <div class="topbar-actions">
+        <span class="status-pill" id="statusPill" aria-live="polite">Deal Alert</span>
+        <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch theme">Dark Mode</button>
+      </div>
+    </header>
+
+    <main class="shell">
+      <section class="search-panel" aria-labelledby="searchTitle">
+        <div>
+          <h2 id="searchTitle">Scrape-Digest (Compare Prices)</h2>
+          <p>Search by <b>Product Name</b> to compare current prices from Flipkart and Amazon India.</p>
+        </div>
+
+        <form id="searchForm" class="search-form">
+          <label for="query">Product name</label>
+          <div class="input-row">
+            <input id="query" name="q" type="search" value="boat nirvana ion" autocomplete="off" placeholder="Search phones, earbuds, watches..." required>
+            <button type="submit">Compare</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="results-grid" id="results" aria-live="polite"></section>
+      <section class="notes" id="notes" hidden></section>
+    </main>
+
+    <script>
+      const form = document.querySelector("#searchForm");
+      const queryInput = document.querySelector("#query");
+      const results = document.querySelector("#results");
+      const notes = document.querySelector("#notes");
+      const statusPill = document.querySelector("#statusPill");
+      const themeToggle = document.querySelector("#themeToggle");
+      const brandTagline = document.querySelector("#brandTagline");
+      const taglines = ["Smart Price Compare", "Find Better Deals", "Shop With Confidence"];
+      let taglineIndex = 0;
+
+      function setTheme(theme) {
+        document.documentElement.dataset.theme = theme;
+        localStorage.setItem("theme", theme);
+        themeToggle.textContent = theme === "dark" ? "Bright Mode" : "Dark Mode";
+      }
+
+      function rupees(value) {
+        if (typeof value !== "number") {
+          return "Price unavailable";
+        }
+        return new Intl.NumberFormat("en-IN", {
+          style: "currency",
+          currency: "INR",
+          maximumFractionDigits: 0,
+        }).format(value);
+      }
+
+      function escapeHtml(value) {
+        return String(value || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#039;");
+      }
+
+      function productImageUrl(url) {
+        if (!url) {
+          return "";
+        }
+        if (url.startsWith("/")) {
+          return url;
+        }
+        return `/api/image?url=${encodeURIComponent(url)}`;
+      }
+
+      function setLoading(isLoading) {
+        const submitButton = form.querySelector("button");
+        submitButton.disabled = isLoading;
+        statusPill.textContent = isLoading ? "Searching" : "Ready";
+      }
+
+      function renderEmpty(message) {
+        results.innerHTML = `<div class="empty-state">${escapeHtml(message)}</div>`;
+      }
+
+      function renderNotes(errors) {
+        if (!errors || !errors.length) {
+          notes.hidden = true;
+          notes.textContent = "";
+          return;
+        }
+        notes.hidden = false;
+        notes.innerHTML = errors.map((error) => `<div>${escapeHtml(error)}</div>`).join("");
+      }
+
+      function renderResults(items) {
+        if (!items.length) {
+          renderEmpty("No matching products were found. Try a more exact product name.");
+          return;
+        }
+
+        results.innerHTML = items.map((item) => {
+          const badge = item.best ? '<span class="best-badge">Best price</span>' : "";
+          const rating = item.rating ? `<div class="rating">${escapeHtml(item.rating)}</div>` : '<div class="rating">Rating unavailable</div>';
+          const imageUrl = productImageUrl(item.imageUrl);
+          const image = imageUrl
+            ? `<a class="product-image-link" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" aria-label="Open ${escapeHtml(item.store)} listing">
+                <img class="product-image" src="${escapeHtml(imageUrl)}" alt="${escapeHtml(item.title)}" loading="lazy" onerror="this.closest('.product-media').innerHTML='<div class=&quot;product-image placeholder&quot;>Image unavailable</div>'">
+              </a>`
+            : '<div class="product-image placeholder">No image</div>';
+          const saving = typeof item.saving === "number" && item.saving > 0
+            ? `Save ${rupees(item.saving)}`
+            : item.best
+              ? "Lowest price"
+              : "No saving";
+
+          return `
+            <article class="result-card">
+              <div class="product-media">${image}</div>
+              <div class="store-row">
+                <div class="store-name">${escapeHtml(item.store)}</div>
+                ${badge}
+              </div>
+              <div class="product-title">${escapeHtml(item.title)}</div>
+              <div class="price">${rupees(item.price)}</div>
+              <div class="saving-row">
+                <span>Saving</span>
+                <strong>${escapeHtml(saving)}</strong>
+              </div>
+              ${rating}
+              <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">Open listing</a>
+            </article>
+          `;
+        }).join("");
+      }
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const query = queryInput.value.trim();
+        if (!query) {
+          renderEmpty("Enter a product name first.");
+          return;
+        }
+
+        setLoading(true);
+        renderEmpty("Fetching product data from Flipkart and Amazon...");
+        renderNotes([]);
+
+        try {
+          const response = await fetch(`/api/compare?q=${encodeURIComponent(query)}`);
+          const payload = await response.json();
+          if (!response.ok) {
+            throw new Error(payload.error || "Search failed.");
+          }
+          renderResults(payload.results || []);
+          renderNotes(payload.errors || []);
+        } catch (error) {
+          renderEmpty(error.message);
+        } finally {
+          setLoading(false);
+        }
+      });
+
+      themeToggle.addEventListener("click", () => {
+        const currentTheme = document.documentElement.dataset.theme || "light";
+        setTheme(currentTheme === "dark" ? "light" : "dark");
+      });
+
+      setTheme(localStorage.getItem("theme") || "light");
+      setInterval(() => {
+        taglineIndex = (taglineIndex + 1) % taglines.length;
+        brandTagline.textContent = taglines[taglineIndex];
+      }, 2400);
+    </script>
+  </body>
+</html>

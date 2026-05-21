@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ title }} - Price Compare</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --ink: #172026;
+        --muted: #64707a;
+        --line: #d8dee4;
+        --panel: #ffffff;
+        --page: #f4f7f6;
+        --accent: #0d766e;
+        --accent-dark: #095e58;
+        --gold: #f4b942;
+      }
+
+      [data-theme="dark"] {
+        color-scheme: dark;
+        --ink: #eef6f5;
+        --muted: #a8b9b6;
+        --line: #31424a;
+        --panel: #16242a;
+        --page: #0d1518;
+        --accent: #3fd0b7;
+        --accent-dark: #75e0ce;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: var(--page);
+        color: var(--ink);
+        font-family: Arial, Helvetica, sans-serif;
+      }
+
+      .site-nav {
+        position: sticky;
+        top: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: clamp(8px, 2vw, 22px);
+        min-height: 58px;
+        padding: 8px clamp(14px, 4vw, 48px);
+        border-bottom: 1px solid var(--line);
+        background: var(--panel);
+        box-shadow: 0 8px 22px rgba(23, 32, 38, 0.07);
+      }
+
+      .site-nav a {
+        border-radius: 6px;
+        padding: 10px 12px;
+        color: var(--ink);
+        font-size: 14px;
+        font-weight: 800;
+        text-decoration: none;
+        text-transform: uppercase;
+      }
+
+      .site-nav a:hover {
+        background: color-mix(in srgb, var(--accent) 14%, transparent);
+        color: var(--accent-dark);
+      }
+
+      .shell {
+        width: min(1120px, calc(100% - 32px));
+        margin: 28px auto;
+      }
+
+      .content-panel {
+        max-width: 760px;
+        padding: clamp(24px, 4vw, 42px);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--panel);
+      }
+
+      .eyebrow {
+        margin: 0 0 6px;
+        color: var(--accent);
+        font-size: 13px;
+        font-weight: 700;
+        text-transform: uppercase;
+      }
+
+      h1 {
+        margin: 0 0 14px;
+        font-size: clamp(28px, 4vw, 44px);
+      }
+
+      p {
+        margin-top: 0;
+      }
+
+      .content-panel p:last-child {
+        margin-bottom: 0;
+        color: var(--muted);
+        font-size: 17px;
+        line-height: 1.6;
+      }
+
+      @media (max-width: 760px) {
+        .site-nav {
+          justify-content: flex-start;
+          overflow-x: auto;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="site-nav" aria-label="Primary navigation">
+      <a href="/">Home Page</a>
+      <a href="/login">Login</a>
+      <a href="/about">About</a>
+      <a href="/contact">Contact</a>
+      <a href="/help">Help</a>
+    </nav>
+
+    <main class="shell">
+      <section class="content-panel" aria-labelledby="pageTitle">
+        <p class="eyebrow">DealPilot</p>
+        <h1 id="pageTitle">{{ heading }}</h1>
+        <p>{{ body }}</p>
+      </section>
+    </main>
+  </body>
+</html>
